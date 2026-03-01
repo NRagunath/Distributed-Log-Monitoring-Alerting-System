@@ -1,0 +1,44 @@
+server:
+  port: 8084
+  shutdown: graceful
+
+spring:
+  application:
+    name: anomaly-detector
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:logmonitor}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${MYSQL_USER:loguser}
+    password: ${MYSQL_PASSWORD:logpassword}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: anomaly-detector
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+
+anomaly:
+  score:
+    threshold: 0.65
+  training:
+    lookback-hours: 48
+    cron: "0 0 * * * *"
+  model:
+    save-path: ${MODEL_SAVE_PATH:/tmp/isolation-forest.model}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+logging:
+  level:
+    com.logmonitor: INFO
+    org.apache.kafka: WARN

@@ -1,0 +1,38 @@
+server:
+  port: 8082
+  shutdown: graceful
+
+spring:
+  application:
+    name: severity-classifier
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: severity-classifier
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+classifier:
+  rules:
+    latency:
+      threshold-ms: 2000
+    error-burst:
+      threshold: 10
+      window-seconds: 60
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+logging:
+  level:
+    com.logmonitor: INFO
+    org.apache.kafka: WARN
